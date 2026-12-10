@@ -1,19 +1,17 @@
-import { useLoaderData } from "@remix-run/react"
-import type { MetaFunction } from "@remix-run/node"
+import { useLoaderData } from "react-router"
+import type { MetaFunction } from "react-router"
+import { siteMeta } from "~/lib/meta"
 import { getClient } from "~/lib/sanity/getClient"
 import { config } from "~/lib/sanity/config"
-import imageUrlBuilder from '@sanity/image-url'
+import { createImageUrlBuilder } from '@sanity/image-url'
 import { PortableText } from '@portabletext/react'
 import Container from "~/components/container"
 import TextContainer from "~/components/textContainer";
 import { Box, Button, FormControl, Heading, Image, Input, Link, ListItem, Select, Stack, Text, Textarea, UnorderedList } from '@chakra-ui/react'
 
-export const meta: MetaFunction = () => {
-  return {
-    description:
-      "Contact pinch yourself, you're a planner",
-  }
-}
+export const meta: MetaFunction = () => siteMeta(
+  "Contact pinch yourself, you're a planner",
+)
 
 export async function loader() {
 	const page = await getClient().fetch(
@@ -23,7 +21,7 @@ export async function loader() {
 	return page
 }
 
-const builder = imageUrlBuilder(config)
+const builder = createImageUrlBuilder(config)
 
 function urlFor(source: any) {
   return builder.image(source)

@@ -1,4 +1,4 @@
-import { Outlet, Link } from '@remix-run/react';
+import { Outlet, Link } from 'react-router';
 import { Box, GridItem, Show } from '@chakra-ui/react'
 
 export default function Menu() {

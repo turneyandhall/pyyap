@@ -7,21 +7,16 @@ import Main from "./components/main"
 import Menu from "./components/menu"
 import {
   Links,
-  LiveReload,
   Meta,
   Scripts,
   ScrollRestoration,
-  useCatch,
-} from '@remix-run/react'
-import { MetaFunction, LinksFunction } from '@remix-run/node' // Depends on the runtime you choose
+} from 'react-router'
+import type { MetaFunction, LinksFunction } from 'react-router'
+import { SITE_TITLE } from './lib/meta'
 
-import { ServerStyleContext, ClientStyleContext } from './context'
+import { ClientStyleContext } from './context'
 
-export const meta: MetaFunction = () => ({
-  charset: 'utf-8',
-  title: "Pinch yourself, you're a planner",
-  viewport: 'width=device-width,initial-scale=1',
-});
+export const meta: MetaFunction = () => [{ title: SITE_TITLE }];
 
 export let links: LinksFunction = () => {
   return [
@@ -44,7 +39,6 @@ interface DocumentProps {
 
 const Document = withEmotionCache(
   ({ children }: DocumentProps, emotionCache) => {
-    const serverStyleData = useContext(ServerStyleContext);
     const clientStyleData = useContext(ClientStyleContext);
 
     // Only executed on client
@@ -64,6 +58,8 @@ const Document = withEmotionCache(
     return (
       <html lang="en">
         <head>
+          <meta charSet="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1" />
           <Meta />
           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"></link>
           <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"></link>
@@ -87,19 +83,11 @@ const Document = withEmotionCache(
             `,
           }}
         />
-          {serverStyleData?.map(({ key, ids, css }) => (
-            <style
-              key={key}
-              data-emotion={`${key} ${ids.join(' ')}`}
-              dangerouslySetInnerHTML={{ __html: css }}
-            />
-          ))}
         </head>
         <body>
           {children}
           <ScrollRestoration />
           <Scripts />
-          <LiveReload />
         </body>
       </html>
     );
@@ -119,8 +107,7 @@ export default function App() {
   )
 }
 
-export function CatchBoundary() {
-  const caught = useCatch();
+export function ErrorBoundary() {
   return (
     <Document>
       <ChakraProvider theme={Theme}>

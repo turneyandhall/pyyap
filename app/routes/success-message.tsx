@@ -1,14 +1,12 @@
-import type { MetaFunction } from "@remix-run/node";
+import type { MetaFunction } from "react-router";
+import { siteMeta } from "~/lib/meta";
 import TextContainer from "~/components/textContainer";
 import { Box, Heading, } from '@chakra-ui/react'
 
 
-export const meta: MetaFunction = () => {
-  return {
-    description:
-      "Pyyap form success message",
-  }
-}
+export const meta: MetaFunction = () => siteMeta(
+  "Pyyap form success message",
+)
 
 
 export default function SuccessMessage() {
