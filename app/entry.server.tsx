@@ -1,43 +1,69 @@
-import { renderToString } from 'react-dom/server'
+import { PassThrough } from 'node:stream'
+import { renderToPipeableStream } from 'react-dom/server'
 import { CacheProvider } from '@emotion/react'
 import createEmotionServer from '@emotion/server/create-instance'
-import { RemixServer } from '@remix-run/react'
-import type { EntryContext } from '@remix-run/node' // Depends on the runtime you choose
+import { ServerRouter } from 'react-router'
+import type { EntryContext } from 'react-router'
 
-import { ServerStyleContext } from './context'
 import createEmotionCache from './createEmotionCache'
+
+export const streamTimeout = 10_000
 
 export default function handleRequest(
   request: Request,
   responseStatusCode: number,
   responseHeaders: Headers,
-  remixContext: EntryContext,
+  routerContext: EntryContext,
 ) {
   const cache = createEmotionCache()
-  const { extractCriticalToChunks } = createEmotionServer(cache)
+  const { extractCriticalToChunks, constructStyleTagsFromChunks } =
+    createEmotionServer(cache)
 
-  const html = renderToString(
-    <ServerStyleContext.Provider value={null}>
+  // React Router passes loader data to the browser through Suspense-wrapped
+  // inline scripts, which renderToString can't produce (the page would never
+  // hydrate). So render with the streaming renderer, wait for everything to
+  // finish, then inject the critical Emotion styles into <head> once.
+  return new Promise<Response>((resolve, reject) => {
+    let didError = false
+
+    const { pipe, abort } = renderToPipeableStream(
       <CacheProvider value={cache}>
-        <RemixServer context={remixContext} url={request.url} />
-      </CacheProvider>
-    </ServerStyleContext.Provider>,
-  )
+        <ServerRouter context={routerContext} url={request.url} />
+      </CacheProvider>,
+      {
+        onAllReady() {
+          const body = new PassThrough()
+          const chunks: Buffer[] = []
+          body.on('data', (chunk: Buffer) => chunks.push(chunk))
+          body.on('error', reject)
+          body.on('end', () => {
+            const html = Buffer.concat(chunks).toString('utf8')
+            const styles = constructStyleTagsFromChunks(
+              extractCriticalToChunks(html),
+            )
+            const markup = html.replace('</head>', `${styles}</head>`)
 
-  const chunks = extractCriticalToChunks(html)
+            responseHeaders.set('Content-Type', 'text/html')
+            resolve(
+              // React's streaming renderer already emits <!DOCTYPE html>
+              new Response(markup, {
+                status: didError ? 500 : responseStatusCode,
+                headers: responseHeaders,
+              }),
+            )
+          })
+          pipe(body)
+        },
+        onShellError(error: unknown) {
+          reject(error)
+        },
+        onError(error: unknown) {
+          didError = true
+          console.error(error)
+        },
+      },
+    )
 
-  const markup = renderToString(
-    <ServerStyleContext.Provider value={chunks.styles}>
-      <CacheProvider value={cache}>
-        <RemixServer context={remixContext} url={request.url} />
-      </CacheProvider>
-    </ServerStyleContext.Provider>,
-  )
-
-  responseHeaders.set('Content-Type', 'text/html')
-
-  return new Response(`<!DOCTYPE html>${markup}`, {
-    status: responseStatusCode,
-    headers: responseHeaders,
+    setTimeout(abort, streamTimeout + 1000)
   })
 }

@@ -1,20 +1,18 @@
-import { useLoaderData, Link } from "@remix-run/react"
-import type { MetaFunction } from "@remix-run/node";
+import { useLoaderData, Link } from "react-router"
+import type { MetaFunction } from "react-router";
+import { siteMeta } from "~/lib/meta";
 import { getClient } from "~/lib/sanity/getClient";
 import { config } from "~/lib/sanity/config"
-import imageUrlBuilder from '@sanity/image-url'
+import { createImageUrlBuilder } from '@sanity/image-url'
 import { PortableText } from '@portabletext/react'
 import TextContainer from "~/components/textContainer";
 import { Box, Flex, Heading, Icon, Image, Link as PLink, ListItem, Text, UnorderedList } from '@chakra-ui/react'
 import { motion } from "framer-motion"
 import { TbArrowRampRight2 } from "react-icons/tb";
 
-export const meta: MetaFunction = () => {
-  return {
-    description:
-      "Welcome to the pinch yourself, you're a planner website",
-  }
-}
+export const meta: MetaFunction = () => siteMeta(
+  "Welcome to the pinch yourself, you're a planner website",
+)
 
 export async function loader() {
 	const page = await getClient().fetch(
@@ -32,7 +30,7 @@ export async function loader() {
 	return { page, posts }
 }
 
-const builder = imageUrlBuilder(config)
+const builder = createImageUrlBuilder(config)
 
 function urlFor(source: any) {
   return builder.image(source)

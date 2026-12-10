@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
-import { hydrate } from 'react-dom'
+import React, { startTransition, useState } from 'react'
+import { hydrateRoot } from 'react-dom/client'
 import { CacheProvider } from '@emotion/react'
-import { RemixBrowser } from '@remix-run/react'
+import { HydratedRouter } from 'react-router/dom'
 
 import { ClientStyleContext } from './context'
 import createEmotionCache from './createEmotionCache'
@@ -24,9 +24,11 @@ function ClientCacheProvider({ children }: ClientCacheProviderProps) {
   )
 }
 
-hydrate(
-  <ClientCacheProvider>
-    <RemixBrowser />
-  </ClientCacheProvider>,
-  document,
-)
+startTransition(() => {
+  hydrateRoot(
+    document,
+    <ClientCacheProvider>
+      <HydratedRouter />
+    </ClientCacheProvider>,
+  )
+})

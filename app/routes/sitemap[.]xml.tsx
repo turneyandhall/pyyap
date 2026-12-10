@@ -1,4 +1,4 @@
-import { LoaderFunction, Response } from "@remix-run/node";
+import type { LoaderFunction } from "react-router";
 import { getClient } from "~/lib/sanity/getClient";
 
 export const loader: LoaderFunction = async ({ request }) => {

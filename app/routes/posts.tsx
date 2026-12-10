@@ -1,17 +1,15 @@
-import { useLoaderData, Link, Outlet } from "@remix-run/react"
-import type { MetaFunction } from "@remix-run/node";
+import { useLoaderData, Link, Outlet } from "react-router"
+import type { MetaFunction } from "react-router";
+import { siteMeta } from "~/lib/meta";
 import { getClient } from "~/lib/sanity/getClient";
 import { Box, Flex, Grid, Heading, Icon, Text, useMediaQuery } from '@chakra-ui/react'
 import { useEffect, useState } from "react";
 import { TbArrowRampLeft3, TbArrowRampRight3 } from "react-icons/tb";
 
 
-export const meta: MetaFunction = () => {
-  return {
-    description:
-      "All the pinch yourself, you're a planner posts",
-  }
-}
+export const meta: MetaFunction = () => siteMeta(
+  "All the pinch yourself, you're a planner posts",
+)
 
 export async function loader({ params }: any) {
   const posts = await getClient().fetch(
